@@ -3,11 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://saransh-ops.github.io/pycrafthub-web",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "deploy": "gh-pages -d dist",
+    "deploy": "gh-pages -d dist -r https://github.com/saransh-ops/PyCraftHub.git",
     "preview": "vite preview"
   },
   "dependencies": {
