@@ -1,50 +1,64 @@
-import { motion } from "framer-motion";
+import { Download, Github, LifeBuoy, MessageCircle } from "lucide-react";
+import "./hero-bg.css";
 
 export default function Hero() {
   return (
-    <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 bg-gradient-to-b from-black via-gray-900 to-black text-white">
-      <motion.h1
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-5xl md:text-6xl font-bold mb-4"
-      >
-        PyCraftHub
-      </motion.h1>
-
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="text-lg md:text-xl text-gray-300 max-w-2xl mb-8"
-      >
-        Open-source Minecraft Server Manager built for speed, control, and simplicity. Manage servers, plugins, mods, backups, and logs all in one place.
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
-        className="flex flex-col md:flex-row gap-4"
-      >
-        <a
-          href="https://github.com/saransh-ops/PyCraftHub/archive/refs/heads/master.zip"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-6 py-3 bg-green-500 text-black rounded-xl font-bold hover:scale-110 hover:shadow-lg transition-all duration-300"
-        >
-          Download ZIP
-        </a>
-
-        <a
-          href="https://github.com/saransh-ops/PyCraftHub"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-900 hover:shadow-md transition-all duration-300"
-        >
-          GitHub
-        </a>
-      </motion.div>
+    <section className="hero-bg min-h-screen flex items-center justify-center text-center px-6">
+      <div className="max-w-3xl">
+        <h1 className="text-5xl md:text-6xl font-bold mb-6 text-white">
+          PyCraftHub
+        </h1>
+        <p className="text-gray-300 text-lg mb-10">
+          A powerful open-source Minecraft server manager built for speed,
+          control, and simplicity.
+        </p>
+        {/* MID PAGE ACTION BUTTONS */}
+        <div className="flex flex-wrap gap-6 justify-center">
+          {/* Download - MediaFire */}
+          <a
+            href="https://www.mediafire.com/file/rvr3do16tpt2xjs/PyCraftHub-Setup-v3.0.exe/file"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-green-600 hover:bg-green-500 px-6 py-3 rounded-xl font-semibold transition-transform hover:scale-110"
+          >
+            <Download size={20} />
+            Download
+          </a>
+          
+          {/* GitHub */}
+          <a
+            href="https://github.com/saransh-ops/PyCraftHub"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 px-6 py-3 rounded-xl font-semibold transition-transform hover:scale-110"
+          >
+            <Github size={20} />
+            GitHub
+          </a>
+          
+          {/* Support */}
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSd73db5Qa8nWX_JcJVIa5MnugfNpztW0Iu0QqmXnWE4Jf7mRA/viewform"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-semibold transition-transform hover:scale-110"
+          >
+            <LifeBuoy size={20} />
+            Support
+          </a>
+          
+          {/* Discord */}
+          <a
+            href="https://discord.gg/VUwgTcP3gq"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-xl font-semibold transition-transform hover:scale-110"
+          >
+            <MessageCircle size={20} />
+            Discord
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

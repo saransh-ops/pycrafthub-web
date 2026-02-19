@@ -2,12 +2,36 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/pycrafthub-web/vite.svg" />
+
+    <!-- Responsive -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pycrafthub-web</title>
+
+    <!-- SEO -->
+    <title>Free Minecraft Hosting Panel | PyCraftHub (Open Source)</title>
+    <meta
+      name="description"
+      content="PyCraftHub is a free, open-source Minecraft hosting panel and server manager. Create, manage, and host Minecraft servers with an easy Python-based control panel."
+    />
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V3KNYYDWRW"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-V3KNYYDWRW");
+    </script>
   </head>
-  <body>
+
+  <body class="bg-black text-white">
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Vite entry -->
+    <script type="module" src="/pycrafthub-web/src/main.jsx"></script>
   </body>
 </html>
