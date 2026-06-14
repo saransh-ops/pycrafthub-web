@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyCraftHub — Python-Powered Minecraft Server Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#7C3AED;--primary-light:#A78BFA;--accent:#F43F5E;
+  --bg:#0F0F23;--bg-card:#16162e;--muted:#27273B;--border:#2d1f6e;
+  --fg:#E2E8F0;--fg-muted:#94A3B8;--fg-dim:#64748B;
+  --green:#22D3EE;--yellow:#FBBF24;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Chakra Petch',sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;overflow-x:hidden}
+
+/* SCANLINES */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999}
+
+/* PARTICLES CANVAS */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(15,15,35,0);backdrop-filter:blur(0px);border-bottom:1px solid transparent;transition:background .4s,backdrop-filter .4s,border-color .4s}
+nav.scrolled{background:rgba(15,15,35,0.92);backdrop-filter:blur(16px);border-color:var(--border)}
+.nav-logo{font-family:'Russo One',sans-serif;font-size:1.4rem;color:var(--fg);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.nav-logo span{color:var(--primary-light)}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none}
+.nav-links a{color:var(--fg-muted);text-decoration:none;font-size:.875rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;transition:color .2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;background:var(--primary-light);transform:scaleX(0);transition:transform .2s;transform-origin:left}
+.nav-links a:hover{color:var(--primary-light)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{background:var(--primary)!important;color:#fff!important;padding:.5rem 1.25rem;border-radius:4px;transition:background .2s,transform .15s,box-shadow .2s!important}
+.nav-cta:hover{background:#6d28d9!important;transform:translateY(-1px)!important;box-shadow:0 0 20px rgba(124,58,237,.5)!important}
+.nav-cta::after{display:none!important}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden;z-index:1}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.08) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);animation:grid-drift 20s ease-in-out infinite alternate}
+@keyframes grid-drift{0%{background-position:0 0}100%{background-position:24px 24px}}
+.hero-glow{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:700px;height:350px;background:radial-gradient(ellipse,rgba(124,58,237,.25) 0%,transparent 70%);pointer-events:none;animation:glow-breathe 4s ease-in-out infinite}
+@keyframes glow-breathe{0%,100%{opacity:.7;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.1)}}
+.hero-content{position:relative;z-index:1;max-width:900px}
+
+/* FADE-IN STAGGER */
+.fade-up{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+.fade-up:nth-child(1){transition-delay:.1s}
+.fade-up:nth-child(2){transition-delay:.2s}
+.fade-up:nth-child(3){transition-delay:.35s}
+.fade-up:nth-child(4){transition-delay:.5s}
+.fade-up:nth-child(5){transition-delay:.65s}
+
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.4);color:var(--primary-light);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.375rem 1rem;border-radius:2px;margin-bottom:1.5rem;animation:badge-shimmer 3s ease-in-out infinite}
+@keyframes badge-shimmer{0%,100%{box-shadow:0 0 0 rgba(124,58,237,0)}50%{box-shadow:0 0 16px rgba(124,58,237,.4)}}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse-dot 1.5s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+h1{font-family:'Russo One',sans-serif;font-size:clamp(2.5rem,6vw,4.75rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:1.25rem;color:var(--fg)}
+
+/* GLITCH */
+.glitch{position:relative;display:inline-block;color:var(--primary-light)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none}
+.glitch::before{color:#F43F5E;animation:glitch-r 4s infinite;clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%);opacity:.7}
+.glitch::after{color:#22D3EE;animation:glitch-l 4s infinite 1s;clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%);opacity:.7}
+@keyframes glitch-r{0%,92%,100%{transform:translateX(0)}93%{transform:translateX(3px)}95%{transform:translateX(-3px)}97%{transform:translateX(2px)}}
+@keyframes glitch-l{0%,92%,100%{transform:translateX(0)}93%{transform:translateX(-3px)}95%{transform:translateX(3px)}97%{transform:translateX(-2px)}}
+.underline-bar{display:block;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:2px;margin-top:2px;transform:scaleX(0);transform-origin:left;animation:bar-grow 1s .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes bar-grow{to{transform:scaleX(1)}}
+
+.hero-sub{font-size:1.125rem;color:var(--fg-muted);max-width:580px;margin:0 auto 2.5rem;font-weight:400;line-height:1.75}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;background:var(--primary);color:#fff;font-family:'Chakra Petch',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:.875rem 2rem;border:none;border-radius:4px;cursor:pointer;text-decoration:none;transition:background .2s,transform .15s,box-shadow .2s;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,.15);border-radius:50%;transform:translate(-50%,-50%);transition:width .5s,height .5s,opacity .5s;opacity:0}
+.btn-primary:hover::before{width:300px;height:300px;opacity:1}
+.btn-primary:hover{background:#6d28d9;transform:translateY(-2px);box-shadow:0 0 30px rgba(124,58,237,.5)}
+.btn-ghost{display:inline-flex;align-items:center;gap:.5rem;background:transparent;color:var(--fg-muted);font-family:'Chakra Petch',sans-serif;font-size:.9rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:.875rem 2rem;border:1px solid var(--border);border-radius:4px;cursor:pointer;text-decoration:none;transition:border-color .2s,color .2s,transform .15s,box-shadow .2s}
+.btn-ghost:hover{border-color:var(--primary-light);color:var(--primary-light);transform:translateY(-2px);box-shadow:0 0 20px rgba(167,139,250,.15)}
+
+/* TERMINAL */
+.terminal-wrap{margin-top:3.5rem;max-width:660px;margin-left:auto;margin-right:auto}
+.terminal{background:#07071a;border:1px solid var(--border);border-radius:10px;overflow:hidden;font-family:'Courier New',monospace;font-size:.82rem;text-align:left;box-shadow:0 0 60px rgba(124,58,237,.15),0 0 120px rgba(124,58,237,.05);transition:box-shadow .3s}
+.terminal:hover{box-shadow:0 0 80px rgba(124,58,237,.25),0 0 160px rgba(124,58,237,.1)}
+.terminal-bar{background:#12122a;padding:.625rem 1rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--border)}
+.td{width:10px;height:10px;border-radius:50%}
+.td.r{background:#FF5F57}.td.y{background:#FFBD2E}.td.g{background:#28CA41}
+.terminal-title{font-family:'Chakra Petch',sans-serif;font-size:.7rem;color:var(--fg-dim);margin-left:auto;letter-spacing:.05em}
+.terminal-body{padding:1.25rem 1.5rem;min-height:180px}
+.tl{margin-bottom:.35rem;opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .25s}
+.tl.show{opacity:1;transform:translateX(0)}
+.t-p{color:var(--primary-light)}.t-c{color:var(--fg)}.t-cm{color:var(--fg-dim)}.t-s{color:var(--green)}.t-w{color:var(--yellow)}.t-a{color:var(--accent)}
+.cursor::after{content:'▊';color:var(--primary-light);animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* STATS */
+.stats-row{display:flex;align-items:center;justify-content:center;gap:3rem;padding:2.5rem 2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex-wrap:wrap;position:relative;z-index:1}
+.stat{text-align:center}
+.stat-num{font-family:'Russo One',sans-serif;font-size:2.5rem;color:var(--fg);line-height:1;margin-bottom:.25rem}
+.stat-num span{color:var(--primary-light)}
+.stat-label{font-size:.72rem;color:var(--fg-dim);letter-spacing:.12em;text-transform:uppercase}
+.count-up{display:inline}
+
+/* SECTION */
+section{padding:5rem 2rem;position:relative;z-index:1}
+.container{max-width:1100px;margin:0 auto}
+.section-eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--primary-light);margin-bottom:.75rem}
+h2{font-family:'Russo One',sans-serif;font-size:clamp(1.75rem,3.5vw,2.75rem);line-height:1.15;margin-bottom:1rem;color:var(--fg)}
+.section-desc{font-size:1rem;color:var(--fg-muted);max-width:540px;line-height:1.75}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 2rem;position:relative;z-index:1}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .6s ease,transform .6s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .6s ease,transform .6s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* SERVER CARDS */
+.server-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:3rem}
+.server-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:1.5rem 1.25rem;transition:border-color .25s,transform .25s,box-shadow .25s;cursor:default;position:relative;overflow:hidden}
+.server-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--primary-light));opacity:0;transition:opacity .25s}
+.server-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(124,58,237,.08),transparent 60%);opacity:0;transition:opacity .3s}
+.server-card:hover{border-color:var(--primary);transform:translateY(-6px);box-shadow:0 12px 40px rgba(124,58,237,.2)}
+.server-card:hover::before{opacity:1}
+.server-card:hover::after{opacity:1}
+.server-icon{font-size:2rem;margin-bottom:.875rem;display:block;transition:transform .3s}
+.server-card:hover .server-icon{transform:scale(1.15) rotate(-5deg)}
+.server-name{font-family:'Russo One',sans-serif;font-size:1rem;color:var(--fg);margin-bottom:.375rem}
+.server-desc{font-size:.8rem;color:var(--fg-dim);line-height:1.55}
+.server-tag{display:inline-block;margin-top:.75rem;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .5rem;border-radius:2px;background:rgba(124,58,237,.15);color:var(--primary-light);border:1px solid rgba(124,58,237,.3)}
+.server-tag.perf{background:rgba(34,211,238,.1);color:var(--green);border-color:rgba(34,211,238,.3)}
+.server-tag.mod{background:rgba(251,191,36,.1);color:var(--yellow);border-color:rgba(251,191,36,.3)}
+.server-tag.pure{background:rgba(244,63,94,.1);color:var(--accent);border-color:rgba(244,63,94,.3)}
+
+/* FEATURES */
+.features-layout{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:3rem}
+.feature-list{display:flex;flex-direction:column;gap:1rem}
+.feature-item{display:flex;gap:1rem;align-items:flex-start;padding:1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.feature-item:hover{border-color:rgba(124,58,237,.4);box-shadow:0 4px 24px rgba(124,58,237,.1);transform:translateX(4px)}
+.feature-icon-wrap{width:40px;height:40px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,box-shadow .2s}
+.feature-item:hover .feature-icon-wrap{background:rgba(124,58,237,.25);box-shadow:0 0 16px rgba(124,58,237,.3)}
+.feature-item h3{font-family:'Russo One',sans-serif;font-size:.92rem;color:var(--fg);margin-bottom:.25rem}
+.feature-item p{font-size:.8rem;color:var(--fg-dim);line-height:1.6}
+
+/* MONITOR */
+.monitor-panel{background:#07071a;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 0 40px rgba(124,58,237,.1)}
+.monitor-header{background:#12122a;padding:.875rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.monitor-title{font-size:.8rem;font-weight:600;color:var(--fg-muted);letter-spacing:.05em;text-transform:uppercase}
+.status-dot{width:8px;height:8px;background:#22D3EE;border-radius:50%;display:inline-block;margin-right:.4rem;box-shadow:0 0 6px rgba(34,211,238,.6);animation:glow-pulse 2s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 6px rgba(34,211,238,.5)}50%{box-shadow:0 0 14px rgba(34,211,238,.9),0 0 28px rgba(34,211,238,.3)}}
+.monitor-body{padding:1.25rem}
+.monitor-stat{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid rgba(45,31,110,.35);font-size:.82rem}
+.monitor-stat:last-child{border-bottom:none}
+.monitor-stat-label{color:var(--fg-dim)}
+.monitor-stat-val{color:var(--fg);font-weight:600;font-family:'Courier New',monospace}
+.monitor-stat-val.ok{color:var(--green)}
+.monitor-stat-val.warn{color:var(--yellow)}
+.bar-wrap{height:5px;background:var(--muted);border-radius:3px;overflow:hidden;margin-top:.35rem;position:relative}
+.bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));width:0;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.bar-fill.warn{background:linear-gradient(90deg,var(--yellow),#f97316)}
+.bar-fill::after{content:'';position:absolute;top:0;right:0;bottom:0;width:20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3));animation:bar-shimmer 2s ease-in-out infinite}
+@keyframes bar-shimmer{0%,100%{opacity:0}50%{opacity:1}}
+.monitor-log{margin-top:1rem;background:#04040f;border:1px solid rgba(45,31,110,.5);border-radius:4px;padding:.875rem 1rem;font-family:'Courier New',monospace;font-size:.72rem;line-height:2;max-height:130px;overflow:hidden;position:relative}
+.monitor-log::after{content:'';position:absolute;bottom:0;left:0;right:0;height:30px;background:linear-gradient(transparent,#04040f);pointer-events:none}
+.log-line{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.log-line.show{opacity:1;transform:translateY(0)}
+
+/* THEMES */
+.themes-section{background:rgba(124,58,237,.03);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.themes-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.75rem;margin-top:3rem}
+.theme-swatch{border-radius:6px;overflow:hidden;border:2px solid transparent;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.theme-swatch:hover{transform:scale(1.08);border-color:rgba(255,255,255,.3);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.theme-swatch.active{border-color:var(--fg);box-shadow:0 0 20px rgba(255,255,255,.1)}
+.theme-preview{height:64px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:letter-spacing .2s}
+.theme-swatch:hover .theme-preview{letter-spacing:.2em}
+.theme-label{font-size:.65rem;text-align:center;padding:.4rem .25rem;color:var(--fg-dim);background:var(--bg-card)}
+
+/* INSTALL */
+.install-section{text-align:center}
+.install-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin:3rem 0;text-align:left;position:relative}
+.install-steps::before{content:'';position:absolute;top:2rem;left:2rem;right:2rem;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--primary),var(--border),transparent);pointer-events:none}
+.install-step{padding:1.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;position:relative;transition:border-color .2s,transform .2s,box-shadow .2s}
+.install-step:hover{border-color:var(--primary);transform:translateY(-4px);box-shadow:0 8px 30px rgba(124,58,237,.15)}
+.step-num{font-family:'Russo One',sans-serif;font-size:2.75rem;color:rgba(124,58,237,.2);line-height:1;margin-bottom:.75rem;transition:color .2s}
+.install-step:hover .step-num{color:rgba(124,58,237,.4)}
+.step-title{font-family:'Russo One',sans-serif;font-size:.95rem;color:var(--fg);margin-bottom:.375rem}
+.step-desc{font-size:.8rem;color:var(--fg-dim);line-height:1.65}
+
+/* FOOTER */
+footer{padding:2.5rem 2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;position:relative;z-index:1}
+.footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;color:var(--fg-muted)}
+.footer-logo span{color:var(--primary-light)}
+.footer-links{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap}
+.footer-links a{font-size:.8rem;color:var(--fg-dim);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--primary-light)}
+.footer-right{font-size:.75rem;color:var(--fg-dim)}
+
+/* MOBILE NAV TOGGLE */
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.25rem;background:none;border:none}
+.nav-hamburger span{display:block;width:22px;height:2px;background:var(--fg-muted);border-radius:2px;transition:transform .3s,opacity .3s}
+
+@media(max-width:768px){
+  .nav-links{display:none;position:fixed;top:60px;left:0;right:0;background:rgba(15,15,35,.97);flex-direction:column;padding:2rem;gap:1.5rem;border-bottom:1px solid var(--border)}
+  .nav-links.open{display:flex}
+  .nav-hamburger{display:flex}
+  .features-layout{grid-template-columns:1fr;gap:2rem}
+  .themes-grid{grid-template-columns:repeat(3,1fr)}
+  footer{flex-direction:column;text-align:center}
+  .footer-links{justify-content:center}
+  .install-steps::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .fade-up,.reveal,.reveal-left,.reveal-right,.tl,.log-line{opacity:1!important;transform:none!important}
+  .bar-fill{width:var(--target-w)!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1" fill="#7C3AED"/>
+      <rect x="12" y="3" width="7" height="7" rx="1" fill="#A78BFA"/>
+      <rect x="3" y="12" width="7" height="7" rx="1" fill="#A78BFA"/>
+      <rect x="12" y="12" width="7" height="7" rx="1" fill="#F43F5E"/>
+    </svg>
+    Py<span>CraftHub</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#servers">Servers</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#themes">Themes</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="https://github.com/saransh-ops/PyCraftHub" class="nav-cta" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-content">
+    <div class="hero-badge fade-up">
+      <span class="dot" aria-hidden="true"></span>
+      v3.0 — Purpur &amp; Forge Support
+    </div>
+    <h1 class="fade-up">
+      Minecraft servers,<br>
+      <span class="glitch" data-text="crafted in Python">crafted in Python</span>
+      <span class="underline-bar" aria-hidden="true"></span>
+    </h1>
+    <p class="hero-sub fade-up">
+      Create, manage, and monitor every flavor of Minecraft server from a single terminal panel — with real-time stats, Modrinth plugin installs, and Discord alerts built in.
+    </p>
+    <div class="hero-actions fade-up">
+      <a href="#install" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Download v3.0
+      </a>
+      <a href="https://github.com/saransh-ops/PyCraftHub" class="btn-ghost" target="_blank" rel="noopener">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.341-3.369-1.341-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        View Source
+      </a>
+    </div>
+
+    <!-- ANIMATED TERMINAL -->
+    <div class="terminal-wrap fade-up">
+      <div class="terminal" role="region" aria-label="PyCraftHub terminal demo">
+        <div class="terminal-bar">
+          <span class="td r"></span><span class="td y"></span><span class="td g"></span>
+          <span class="terminal-title">PyCraftHub v3.0 — Windows Terminal</span>
+        </div>
+        <div class="terminal-body" id="termBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat reveal">
+    <div class="stat-num"><span class="count-up" data-target="5">0</span></div>
+    <div class="stat-label">Server Types</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num"><span class="count-up" data-target="6">0</span></div>
+    <div class="stat-label">Color Themes</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num"><span style="color:var(--primary-light)">∞</span></div>
+    <div class="stat-label">Modrinth Plugins</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num"><span class="count-up" data-target="100">0</span><span style="color:var(--primary-light)">%</span></div>
+    <div class="stat-label">Open Source</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">v<span style="color:var(--primary-light)">3.0</span></div>
+    <div class="stat-label">Latest Release</div>
+  </div>
+</div>
+
+<!-- SERVER TYPES -->
+<section id="servers">
+  <div class="container">
+    <p class="section-eyebrow reveal">Server Types</p>
+    <h2 class="reveal">Every flavor of Minecraft</h2>
+    <p class="section-desc reveal">Pick the right engine for your world. PyCraftHub handles the download, EULA, and config automatically.</p>
+    <div class="server-grid">
+      <div class="server-card reveal"><span class="server-icon">⚡</span><div class="server-name">Paper</div><div class="server-desc">High-performance fork with the best plugin compatibility. The community standard for survival servers.</div><span class="server-tag perf">Best Performance</span></div>
+      <div class="server-card reveal"><span class="server-icon">💜</span><div class="server-name">Purpur</div><div class="server-desc">Paper fork with hundreds of extra gameplay tweaks and configuration options.</div><span class="server-tag">New in v3.0</span></div>
+      <div class="server-card reveal"><span class="server-icon">🌐</span><div class="server-name">Vanilla</div><div class="server-desc">Pure, unmodified Minecraft. The authentic experience, zero overhead.</div><span class="server-tag pure">Pure Minecraft</span></div>
+      <div class="server-card reveal"><span class="server-icon">🧵</span><div class="server-name">Fabric</div><div class="server-desc">Lightweight, fast-updating mod loader. Perfect for performance mods like Sodium &amp; Lithium.</div><span class="server-tag mod">Mod Loader</span></div>
+      <div class="server-card reveal"><span class="server-icon">🔧</span><div class="server-name">Forge</div><div class="server-desc">The classic modding platform with the largest mod ecosystem in the community.</div><span class="server-tag mod">New in v3.0</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="features-layout">
+      <div class="reveal-left">
+        <p class="section-eyebrow">Core Features</p>
+        <h2>Everything you need,<br>nothing you don't</h2>
+        <p class="section-desc">PyCraftHub wraps complex server admin into clean, guided menus. Launch a server in under a minute.</p>
+        <div class="feature-list" style="margin-top:2rem">
+          <div class="feature-item">
+            <div class="feature-icon-wrap" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            <div><h3>Guided Setup</h3><p>Step-by-step creation wizard. RAM, world seed, difficulty — all configured before first launch.</p></div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon-wrap" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+            <div><h3>Live Performance Monitor</h3><p>Real-time CPU, RAM, and TPS tracking. Catch lag spikes before your players notice them.</p></div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon-wrap" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></div>
+            <div><h3>Modrinth Integration</h3><p>Search and install plugins &amp; mods directly from Modrinth. Dependencies resolved automatically.</p></div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon-wrap" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+            <div><h3>Discord Webhook Alerts</h3><p>Instant notifications for server start, stop, crashes, and player joins — straight to your Discord.</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- LIVE MONITOR -->
+      <div class="reveal-right">
+        <div class="monitor-panel">
+          <div class="monitor-header">
+            <span class="monitor-title"><span class="status-dot"></span>my-survival — Running</span>
+            <span style="font-size:.7rem;color:var(--fg-dim);font-family:'Courier New',monospace" id="uptime-counter">Uptime: 0h 00m</span>
+          </div>
+          <div class="monitor-body">
+            <div class="monitor-stat">
+              <span class="monitor-stat-label">Server Type</span>
+              <span class="monitor-stat-val" style="color:var(--primary-light)">Paper 1.21.4</span>
+            </div>
+            <div class="monitor-stat">
+              <div style="width:100%">
+                <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+                  <span class="monitor-stat-label">CPU</span>
+                  <span class="monitor-stat-val ok" id="cpu-val">34%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" id="cpu-bar" style="--target-w:34%"></div></div>
+              </div>
+            </div>
+            <div class="monitor-stat">
+              <div style="width:100%">
+                <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+                  <span class="monitor-stat-label">RAM</span>
+                  <span class="monitor-stat-val warn" id="ram-val">78% (3.1 / 4 GB)</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill warn" id="ram-bar" style="--target-w:78%"></div></div>
+              </div>
+            </div>
+            <div class="monitor-stat">
+              <span class="monitor-stat-label">TPS</span>
+              <span class="monitor-stat-val ok" id="tps-val">19.8 / 20</span>
+            </div>
+            <div class="monitor-stat">
+              <span class="monitor-stat-label">Players</span>
+              <span class="monitor-stat-val" id="players-val">7 / 20</span>
+            </div>
+            <div class="monitor-stat">
+              <span class="monitor-stat-label">Local IP</span>
+              <span class="monitor-stat-val" style="font-family:'Courier New',monospace;font-size:.74rem">192.168.1.42:25565</span>
+            </div>
+            <div class="monitor-log" id="monitorLog" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- THEMES -->
+<section id="themes" class="themes-section">
+  <div class="container">
+    <p class="section-eyebrow reveal">Interface Themes</p>
+    <h2 class="reveal">Make it yours</h2>
+    <p class="section-desc reveal">Six handcrafted color themes. Switch any time from the settings menu — no restart needed.</p>
+    <div class="themes-grid reveal">
+      <div class="theme-swatch active" tabindex="0" role="button" aria-label="Cyber theme">
+        <div class="theme-preview" style="background:#0F0F23;color:#7C3AED">CYBER</div>
+        <div class="theme-label">Cyber</div>
+      </div>
+      <div class="theme-swatch" tabindex="0" role="button" aria-label="Ocean theme">
+        <div class="theme-preview" style="background:#0d1117;color:#58a6ff">OCEAN</div>
+        <div class="theme-label">Ocean</div>
+      </div>
+      <div class="theme-swatch" tabindex="0" role="button" aria-label="Forest theme">
+        <div class="theme-preview" style="background:#0a1a0a;color:#22c55e">FOREST</div>
+        <div class="theme-label">Forest</div>
+      </div>
+      <div class="theme-swatch" tabindex="0" role="button" aria-label="Ember theme">
+        <div class="theme-preview" style="background:#1a0a0a;color:#f43f5e">EMBER</div>
+        <div class="theme-label">Ember</div>
+      </div>
+      <div class="theme-swatch" tabindex="0" role="button" aria-label="Gold theme">
+        <div class="theme-preview" style="background:#1a1500;color:#fbbf24">GOLD</div>
+        <div class="theme-label">Gold</div>
+      </div>
+      <div class="theme-swatch" tabindex="0" role="button" aria-label="Light theme">
+        <div class="theme-preview" style="background:#f8f8f8;color:#1e1e2e">LIGHT</div>
+        <div class="theme-label">Light</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- INSTALL -->
+<section id="install" class="install-section">
+  <div class="container">
+    <p class="section-eyebrow reveal">Get Started</p>
+    <h2 class="reveal">Up and running in four steps</h2>
+    <p class="section-desc reveal" style="margin:0 auto">No Docker, no YAML configs, no prior server experience. Just Python, Java, and a .bat file.</p>
+    <div class="install-steps">
+      <div class="install-step reveal"><div class="step-num">01</div><div class="step-title">Download</div><div class="step-desc">Grab the latest release from GitHub. Extract anywhere on your Windows machine.</div></div>
+      <div class="install-step reveal"><div class="step-num">02</div><div class="step-title">Launch</div><div class="step-desc">Run <code style="color:var(--primary-light);font-size:.8rem">PyCraftHubLauncher.bat</code> — Python dependencies install automatically on first run.</div></div>
+      <div class="install-step reveal"><div class="step-num">03</div><div class="step-title">Create</div><div class="step-desc">Select "Create New Server", choose your server type, configure RAM and world seed.</div></div>
+      <div class="install-step reveal"><div class="step-num">04</div><div class="step-title">Play</div><div class="step-desc">Hit Start. Your local IP is shown instantly — share it with friends and connect.</div></div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="https://github.com/saransh-ops/PyCraftHub/releases" class="btn-primary" target="_blank" rel="noopener">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Download Latest Release
+      </a>
+      <a href="https://github.com/saransh-ops/PyCraftHub" class="btn-ghost" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <p style="margin-top:1.5rem;font-size:.8rem;color:var(--fg-dim)">Requires Python 3.10+ &amp; Java 17+ &amp; Windows &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; Free forever</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Py<span>CraftHub</span></div>
+  <ul class="footer-links">
+    <li><a href="https://github.com/saransh-ops/PyCraftHub" target="_blank" rel="noopener">GitHub</a></li>
+    <li><a href="https://github.com/saransh-ops/PyCraftHub/releases" target="_blank" rel="noopener">Releases</a></li>
+    <li><a href="https://github.com/saransh-ops/PyCraftHub/issues" target="_blank" rel="noopener">Issues</a></li>
+    <li><a href="https://github.com/saransh-ops/PyCraftHub/blob/master/CHANGELOGS.txt" target="_blank" rel="noopener">Changelog</a></li>
+    <li><a href="https://github.com/saransh-ops/PyCraftHub/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
+  </ul>
+  <div class="footer-right">Built by <a href="https://github.com/saransh-ops" style="color:var(--primary-light);text-decoration:none">Saransh</a></div>
+</footer>
+
+<script>
+// PARTICLES
+(function(){
+  const c=document.getElementById('particles'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++)pts.push({x:Math.random()*2000,y:Math.random()*1200,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.15,r:Math.random()*1.5+.5,o:Math.random()*.5+.1});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      const tc=window._themeColor||'#7C3AED';const pr=parseInt(tc.slice(1,3),16),pg=parseInt(tc.slice(3,5),16),pb=parseInt(tc.slice(5,7),16);
+      ctx.fillStyle=`rgba(${pr},${pg},${pb},${p.o})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>40);
+});
+
+// HAMBURGER
+document.getElementById('hamburger').addEventListener('click',function(){
+  const nl=document.getElementById('navLinks');
+  const open=nl.classList.toggle('open');
+  this.setAttribute('aria-expanded',open);
+});
+
+// SCROLL REVEAL
+const revealEls=document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.fade-up');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:.12});
+revealEls.forEach(el=>obs.observe(el));
+
+// COUNT UP
+const countEls=document.querySelectorAll('.count-up');
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target,target=+el.dataset.target,dur=1200,start=performance.now();
+      function step(now){
+        const p=Math.min((now-start)/dur,1);
+        el.textContent=Math.round(p*target);
+        if(p<1)requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      countObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+countEls.forEach(el=>countObs.observe(el));
+
+// ANIMATED TERMINAL
+const termLines=[
+  {cls:'t-p',text:'$ PyCraftHubLauncher.bat'},
+  {cls:'t-cm',text:'  Initializing PyCraftHub...'},
+  {cls:'t-s',text:'  ✓ Python 3.11.9 detected'},
+  {cls:'t-s',text:'  ✓ Java 21.0.2 detected'},
+  {cls:'t-s',text:'  ✓ colorama 0.4.6 installed'},
+  {cls:'t-s',text:'  ✓ psutil 5.9.8 installed'},
+  {cls:'',text:' '},
+  {cls:'t-a',text:'  ╔═══════════════════════════╗'},
+  {cls:'t-a',text:'  ║   PyCraftHub  v3.0        ║'},
+  {cls:'t-a',text:'  ╚═══════════════════════════╝'},
+  {cls:'',text:' '},
+  {cls:'t-w',text:'  [1] Create New Server'},
+  {cls:'t-w',text:'  [2] Manage Existing Servers'},
+  {cls:'t-w',text:'  [3] Settings  [4] Help'},
+  {cls:'',text:' '},
+  {cls:'t-p cursor',text:'› '},
+];
+const body=document.getElementById('termBody');
+let li=0;
+function addLine(){
+  if(li>=termLines.length)return;
+  const d=termLines[li++];
+  const div=document.createElement('div');
+  div.className='tl '+(d.cls||'');
+  div.textContent=d.text;
+  body.appendChild(div);
+  setTimeout(()=>div.classList.add('show'),30);
+  setTimeout(addLine,li<7?110:li<10?60:120);
+}
+setTimeout(addLine,900);
+
+// MONITOR BARS (animate in on scroll)
+const monitorObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.getElementById('cpu-bar').style.width='34%';
+      document.getElementById('ram-bar').style.width='78%';
+      startMonitorLog();
+      startMonitorFlicker();
+      monitorObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+monitorObs.observe(document.querySelector('.monitor-panel'));
+
+// LIVE LOG
+const logLines=[
+  {c:'#22D3EE',t:'[INFO] Server running on port 25565'},
+  {c:'#94A3B8',t:'[INFO] Alex joined the game'},
+  {c:'#94A3B8',t:'[INFO] Steve joined the game'},
+  {c:'#FBBF24',t:'[WARN] Memory usage above 75%'},
+  {c:'#22D3EE',t:'[INFO] Autosave complete (1.2s)'},
+  {c:'#94A3B8',t:'[INFO] Notch joined the game'},
+  {c:'#22D3EE',t:'[INFO] Chunk loading optimized'},
+  {c:'#F43F5E',t:'[WARN] TPS dropped to 18.3'},
+  {c:'#22D3EE',t:'[INFO] TPS recovered: 19.8'},
+];
+let logIdx=0;
+function startMonitorLog(){
+  const log=document.getElementById('monitorLog');
+  function addLogLine(){
+    const d=logLines[logIdx%logLines.length];logIdx++;
+    const div=document.createElement('div');
+    div.className='log-line';div.style.color=d.c;div.textContent=d.t;
+    log.appendChild(div);
+    if(log.children.length>5)log.removeChild(log.children[0]);
+    setTimeout(()=>div.classList.add('show'),30);
+    setTimeout(addLogLine,2200+Math.random()*1200);
+  }
+  addLogLine();
+}
+
+// MONITOR FLICKER (simulate live data)
+function startMonitorFlicker(){
+  setInterval(()=>{
+    const cpu=28+Math.round(Math.random()*20);
+    const ram=72+Math.round(Math.random()*12);
+    const tps=(18.5+Math.random()*1.5).toFixed(1);
+    const players=5+Math.round(Math.random()*5);
+    document.getElementById('cpu-val').textContent=cpu+'%';
+    document.getElementById('cpu-bar').style.width=cpu+'%';
+    document.getElementById('ram-val').textContent=ram+'% ('+(ram/100*4).toFixed(1)+' / 4 GB)';
+    document.getElementById('ram-bar').style.width=ram+'%';
+    document.getElementById('tps-val').textContent=tps+' / 20';
+    document.getElementById('tps-val').className='monitor-stat-val '+(+tps>19?'ok':'warn');
+    document.getElementById('players-val').textContent=players+' / 20';
+  },3500);
+}
+
+// UPTIME COUNTER
+let uptimeMins=263;
+setInterval(()=>{
+  uptimeMins++;
+  const h=Math.floor(uptimeMins/60),m=uptimeMins%60;
+  document.getElementById('uptime-counter').textContent=`Uptime: ${h}h ${String(m).padStart(2,'0')}m`;
+},60000);
+document.getElementById('uptime-counter').textContent=`Uptime: 4h 23m`;
+
+// SERVER CARD MOUSE GLOW
+document.querySelectorAll('.server-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+// THEME SWITCHER
+const themes={
+  cyber:{
+    '--primary':'#7C3AED','--primary-light':'#A78BFA','--accent':'#F43F5E',
+    '--bg':'#0F0F23','--bg-card':'#16162e','--muted':'#27273B','--border':'#2d1f6e',
+    '--fg':'#E2E8F0','--fg-muted':'#94A3B8','--fg-dim':'#64748B',
+    '--green':'#22D3EE','--yellow':'#FBBF24',
+    navBg:'rgba(15,15,35,0.92)'
+  },
+  ocean:{
+    '--primary':'#0369a1','--primary-light':'#38bdf8','--accent':'#06b6d4',
+    '--bg':'#040d1a','--bg-card':'#071525','--muted':'#0c2340','--border':'#0c3054',
+    '--fg':'#e0f2fe','--fg-muted':'#7dd3fc','--fg-dim':'#38bdf8',
+    '--green':'#34d399','--yellow':'#fbbf24',
+    navBg:'rgba(4,13,26,0.92)'
+  },
+  forest:{
+    '--primary':'#15803d','--primary-light':'#4ade80','--accent':'#86efac',
+    '--bg':'#030f07','--bg-card':'#071a0d','--muted':'#0d2b14','--border':'#14532d',
+    '--fg':'#dcfce7','--fg-muted':'#86efac','--fg-dim':'#4ade80',
+    '--green':'#34d399','--yellow':'#fbbf24',
+    navBg:'rgba(3,15,7,0.92)'
+  },
+  ember:{
+    '--primary':'#b91c1c','--primary-light':'#f87171','--accent':'#fb923c',
+    '--bg':'#160404','--bg-card':'#1f0606','--muted':'#3b0a0a','--border':'#7f1d1d',
+    '--fg':'#fee2e2','--fg-muted':'#fca5a5','--fg-dim':'#f87171',
+    '--green':'#4ade80','--yellow':'#fbbf24',
+    navBg:'rgba(22,4,4,0.92)'
+  },
+  gold:{
+    '--primary':'#b45309','--primary-light':'#fbbf24','--accent':'#f97316',
+    '--bg':'#120e00','--bg-card':'#1c1600','--muted':'#2d2200','--border':'#78350f',
+    '--fg':'#fef3c7','--fg-muted':'#fde68a','--fg-dim':'#fbbf24',
+    '--green':'#4ade80','--yellow':'#f97316',
+    navBg:'rgba(18,14,0,0.92)'
+  },
+  light:{
+    '--primary':'#6d28d9','--primary-light':'#7c3aed','--accent':'#e11d48',
+    '--bg':'#f8f8fc','--bg-card':'#ffffff','--muted':'#e9e9f5','--border':'#c4b5fd',
+    '--fg':'#1e1e2e','--fg-muted':'#4a4a6a','--fg-dim':'#6b7280',
+    '--green':'#0891b2','--yellow':'#d97706',
+    navBg:'rgba(248,248,252,0.95)'
+  }
+};
+const themeKeys=['cyber','ocean','forest','ember','gold','light'];
+function applyTheme(name){
+  const t=themes[name];
+  const root=document.documentElement;
+  Object.entries(t).forEach(([k,v])=>{if(k.startsWith('--'))root.style.setProperty(k,v)});
+  // update particle color
+  window._themeColor=t['--primary'];
+  // update nav scrolled bg
+  window._navBg=t.navBg;
+  const nav=document.getElementById('navbar');
+  if(nav.classList.contains('scrolled'))nav.style.background=t.navBg;
+  // update hero glow
+  const glow=document.querySelector('.hero-glow');
+  const rgb=hexToRgb(t['--primary']);
+  if(glow&&rgb)glow.style.background=`radial-gradient(ellipse,rgba(${rgb},0.25) 0%,transparent 70%)`;
+  // update hero grid
+  const grid=document.querySelector('.hero-grid');
+  if(grid&&rgb){grid.style.backgroundImage=`linear-gradient(rgba(${rgb},.08) 1px,transparent 1px),linear-gradient(90deg,rgba(${rgb},.08) 1px,transparent 1px)`}
+  // transition flash
+  document.body.style.transition='background .4s,color .4s';
+  setTimeout(()=>document.body.style.transition='',500);
+}
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+window._themeColor='#7C3AED';
+document.querySelectorAll('.theme-swatch').forEach((sw,i)=>{
+  sw.addEventListener('click',()=>{
+    document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+    sw.classList.add('active');
+    applyTheme(themeKeys[i]);
+  });
+  sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')sw.click()});
+});
+</script>
+</body>
+</html>
